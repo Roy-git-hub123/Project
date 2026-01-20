@@ -1,48 +1,32 @@
-package com.example.calculator;
 
-import java.util.Scanner;
+from flask import Flask, render_template_string, request, redirect, url_for
 
-public class Calculator {
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        double num1, num2, result;
-        char operator;
+app = Flask(__name__)
 
-        System.out.println("Enter first number:");
-        num1 = scanner.nextDouble();
+# In-memory list to store tasks
+tasks = []
 
-        System.out.println("Enter operator (+, -, *, /):");
-        operator = scanner.next().charAt(0);
+@app.route("/")
+def index():
+    return render_template_string("""
+        <h1>📝 To-Do List</h1>
+        <form action="/add" method="post">
+            <input type="text" name="task" placeholder="New task">
+            <button type="submit">Add</button>
+        </form>
+        <ul>
+            {% for t in tasks %}
+                <li>{{ t }}</li>
+            {% endfor %}
+        </ul>
+    """, tasks=tasks)
 
-        System.out.println("Enter second number:");
-        num2 = scanner.nextDouble();
+@app.route("/add", methods=["POST"])
+def add():
+    task = request.form.get("task")
+    if task:
+        tasks.append(task)
+    return redirect(url_for("index"))
 
-        switch (operator) {
-            case '+':
-                result = num1 + num2;
-                System.out.println(num1 + " + " + num2 + " = " + result);
-                break;
-            case '-':
-                result = num1 - num2;
-                System.out.println(num1 + " - " + num2 + " = " + result);
-                break;
-            case '*':
-                result = num1 * num2;
-                System.out.println(num1 + " * " + num2 + " = " + result);
-                break;
-            case '/':
-                if (num2 == 0) {
-                    System.out.println("Error: Division by zero is not allowed.");
-                } else {
-                    result = num1 / num2;
-                    System.out.println(num1 + " / " + num2 + " = " + result);
-                }
-                break;
-            default:
-                System.out.println("Error: Invalid operator!");
-        }
-
-        scanner.close();
-    }
-}
-
+if __name__ == "__main__":
+    app.run(debug=True)
